@@ -3,6 +3,8 @@
 CREATE OR REPLACE TEMPORARY TABLE STG_ANALYTICS_DB.MARKETING_TMP.MCP_NEW AS
 
 -- mcp new (edit) -- [24NOV26] campaign-member UTM attribution added; search tag [ATTRIBUTION 24NOV26]
+-- ADDED REVISIONS TO ATTRIBUTED_TACTIC_SOURCE CASE STATEMENT TO INCLUDE AFFILIATE MEDIUMS AND SOCIAL PAID SOURCES. SEARCH TAG [QA_Review_Edits] -- 24NOV26
+
 
 WITH leads_contacts_accounts AS (
     SELECT      id
@@ -176,7 +178,7 @@ order by 1,2,3,4,5,6
 every_mql as
 (
 select distinct id, cast(mql_reached as date) mql_reached,'TRUE' as is_mql_new  
-from PROD_ANALYTICS_DB.marketing.mql_history
+from PROD_ANALYTICS_DB.MARKETING.MQL_HISTORY
 ),
 
 Marketing_whitelist as -- this should be moved to marketing people
@@ -213,10 +215,10 @@ SELECT
         WHEN LOWER(c2.name) ilike '%topparent%' THEN c2.type
         ELSE null
     END AS top_parent_campaign_type  -- Added top parent type
-FROM PROD_ANALYTICS_DB.salesforce.campaign c1
-LEFT JOIN PROD_ANALYTICS_DB.salesforce.campaign c2 
+FROM PROD_ANALYTICS_DB.SALESFORCE.CAMPAIGN c1
+LEFT JOIN PROD_ANALYTICS_DB.SALESFORCE.CAMPAIGN c2 
     ON c1.parent_id = c2.id
-LEFT JOIN PROD_ANALYTICS_DB.salesforce.campaign c3
+LEFT JOIN PROD_ANALYTICS_DB.SALESFORCE.CAMPAIGN c3
     ON c2.parent_id = c3.id
 
 )
@@ -452,4 +454,8 @@ join PROD_ANALYTICS_DB.SALESFORCE.USER_ROLE b on a.user_role_id=b.id
 ) usr on marketing_people.lead_or_account_owner=usr.name
 left join Marketing_whitelist mw on marketing_people.id = mw.Lead_or_contact_ID
 left join parent_campaigns on campaigns.id = parent_campaigns.tactic_id
+
+-- order by created_date desc
+-- limit 2000
+
 ;
