@@ -331,6 +331,10 @@ SELECT      DISTINCT
                         WHEN LOWER(campaign_members.cm_utm_medium) = 'display'   THEN 'Display Ad'
                         WHEN LOWER(campaign_members.cm_utm_medium) = 'email'     THEN 'Email'
                         WHEN LOWER(campaign_members.cm_utm_medium) = 'orgsocial' THEN 'Social - Organic'
+                        -- [QA_Review_Edits] affiliate medium previously rolled up as Review & Industry Sites (Performance Marketing); avoid regression to 'Other'
+                        WHEN LOWER(campaign_members.cm_utm_medium) = 'affiliate'
+                         AND LOWER(campaign_members.cm_utm_source) IN ('gartner', 'stackshare', 'trustradius') THEN 'Review & Industry Sites'
+                        WHEN LOWER(campaign_members.cm_utm_medium) = 'affiliate' THEN 'Affiliate'
                         WHEN LOWER(campaign_members.cm_utm_medium) IN ('direct', 'butterbar') THEN 'Web Direct'
                         ELSE 'Other'
                     END
